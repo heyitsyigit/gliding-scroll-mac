@@ -17,23 +17,15 @@ Trackpads and the Magic Mouse are left alone.
 
 ## Install
 
-Requires macOS 14 or later and Xcode 16 or later.
+Requires macOS 14 or later. The download is for Apple Silicon Macs; on an Intel
+Mac, [build from source](#build-from-source).
 
-1. Download and build the app:
-
-   ```sh
-   git clone https://github.com/heyitsyigit/gliding-scroll-mac.git
-   cd gliding-scroll-mac
-   ./scripts/build-app.sh
-   ```
-
-2. Move it to your Applications folder and open it:
-
-   ```sh
-   mv "dist/Gliding Scroll.app" /Applications/
-   open "/Applications/Gliding Scroll.app"
-   ```
-
+1. Download the `.zip` from the
+   [latest release](https://github.com/heyitsyigit/gliding-scroll-mac/releases/latest),
+   unzip it and move **Gliding Scroll** to your Applications folder.
+2. Open the app. It is not notarized by Apple, so macOS blocks it the first
+   time. Go to **System Settings → Privacy & Security**, scroll down and click
+   **Open Anyway**.
 3. Allow **Gliding Scroll** in **System Settings → Privacy & Security →
    Accessibility**. It needs this to read and replace wheel events.
 
@@ -45,14 +37,27 @@ Quit other scroll smoothing tools first; they compete for the same events.
 
 ### Update
 
-Quit the app and delete it from Applications, run `git pull`, then repeat the
-steps above. Builds are ad-hoc signed by default, so you may have to remove
-the app from the Accessibility list and add it again. Set `SIGN_IDENTITY` to a
-code signing certificate when building to avoid this.
+Quit the app and replace it in Applications with the new version. You may have
+to remove it from the Accessibility list and add it again.
 
 ### Uninstall
 
 Turn off **Launch at Login**, quit the app and delete it from Applications.
+
+## Build from source
+
+Requires Xcode 16 or later.
+
+```sh
+git clone https://github.com/heyitsyigit/gliding-scroll-mac.git
+cd gliding-scroll-mac
+./scripts/build-app.sh
+mv "dist/Gliding Scroll.app" /Applications/
+```
+
+Builds are ad-hoc signed by default, so macOS may ask for Accessibility access
+again after each rebuild. Set `SIGN_IDENTITY` to a code signing certificate to
+avoid this.
 
 ## Test
 
