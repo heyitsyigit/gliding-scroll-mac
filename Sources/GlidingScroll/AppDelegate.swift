@@ -54,6 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(submenu("Step Size", Settings.stepPresets, settings.step, #selector(setStep(_:))))
         menu.addItem(submenu("Smoothness", Settings.smoothnessPresets, settings.stiffness, #selector(setSmoothness(_:))))
         menu.addItem(submenu("Acceleration", Settings.accelerationPresets, settings.acceleration, #selector(setAcceleration(_:))))
+        menu.addItem(item("Zoom with Control + Wheel", #selector(toggleControlZoom), on: settings.controlZoom))
         menu.addItem(.separator())
         menu.addItem(item("Launch at Login", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled))
         menu.addItem(NSMenuItem(title: "Quit Gliding Scroll", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
@@ -99,6 +100,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let id = sender.representedObject as? String else { return }
         settings.excludedApps.formSymmetricDifference([id])
     }
+
+    @objc private func toggleControlZoom() { settings.controlZoom.toggle() }
 
     @objc private func setStep(_ sender: NSMenuItem) { settings.step = sender.representedObject as! Double }
     @objc private func setSmoothness(_ sender: NSMenuItem) { settings.stiffness = sender.representedObject as! Double }

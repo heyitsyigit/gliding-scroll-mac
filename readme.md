@@ -12,6 +12,7 @@ Trackpads and the Magic Mouse are left alone.
 - Follows the refresh rate of the display under the pointer
 - Shift + wheel scrolls horizontally
 - Wheel events with Command, Control or Option pass through, so zooming works as usual
+- Optional: Control + wheel zooms as on Windows, in apps whose Zoom In and Zoom Out menu commands use ⌘+ and ⌘-
 - Can be disabled while a chosen app is in front
 - No network access, no analytics
 

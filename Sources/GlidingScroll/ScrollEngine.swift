@@ -8,6 +8,7 @@ final class ScrollEngine: NSObject {
     private static let marker: Int64 = 0x474C_4944
 
     private let settings: Settings
+    private let menuZoom = MenuZoom()
     private var tap: CFMachPort?
     private var tapSource: CFRunLoopSource?
 
@@ -82,15 +83,16 @@ final class ScrollEngine: NSObject {
               event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0
         else { return false }
 
-        // Modified scrolling usually means zoom, where notches are expected.
-        guard event.flags.intersection([.maskCommand, .maskControl, .maskAlternate]).isEmpty else {
+        let app = NSWorkspace.shared.frontmostApplication
+        if let id = app?.bundleIdentifier, settings.excludedApps.contains(id) {
             stopGlide()
             return false
         }
-        if let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
-           settings.excludedApps.contains(app) {
+        // Modified scrolling usually means zoom, where notches are expected.
+        let modifiers = event.flags.intersection([.maskCommand, .maskControl, .maskAlternate, .maskShift])
+        guard modifiers.subtracting(.maskShift).isEmpty else {
             stopGlide()
-            return false
+            return modifiers == .maskControl && settings.controlZoom && zoom(event, in: app)
         }
 
         var y = Self.direction(event, .scrollWheelEventDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis1)
@@ -109,6 +111,15 @@ final class ScrollEngine: NSObject {
                 at: now, direction: x, strength: settings.acceleration))
         }
         return true
+    }
+
+    /// Control + wheel: one zoom step per notch, as on Windows.
+    private func zoom(_ event: CGEvent, in app: NSRunningApplication?) -> Bool {
+        let y = Self.direction(event, .scrollWheelEventDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis1)
+        guard y != 0, let app, let original = event.copy() else { return false }
+        // Posted again if the app has no zoom commands; the marker lets it pass the tap.
+        original.setIntegerValueField(.eventSourceUserData, value: Self.marker)
+        return menuZoom.step(y, in: app, orElsePost: original)
     }
 
     /// Only the sign is used: macOS's own acceleration is what makes the

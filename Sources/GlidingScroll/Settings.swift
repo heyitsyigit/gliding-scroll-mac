@@ -28,6 +28,11 @@ final class Settings {
         get { defaults.bool(forKey: "enabled") }
         set { defaults.set(newValue, forKey: "enabled") }
     }
+    /// Control + wheel zooms the front app instead of passing through.
+    var controlZoom: Bool {
+        get { defaults.bool(forKey: "controlZoom") }
+        set { defaults.set(newValue, forKey: "controlZoom") }
+    }
     /// Pixels per wheel notch.
     var step: Double {
         get { max(defaults.double(forKey: "step"), 1) }
